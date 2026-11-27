@@ -23,7 +23,7 @@ ghcr.io/tsukini22/mingw64-unit-tests:latest # mingw64 -> c/c++ windows unit-test
 | `git:latest` | `git`, `wget` |
 | `package:latest` | `git`, `wget`, `rpm`, `createrepo-c`, `dpkg`, `gzip`, `xz`, `file`, `pacman (repo-add)`, `bsdtar`, `zstd`, `makensis (NSIS)`, `wixl (msitools)`, `zip`, `osslsigncode`, `mingw64-objdump` |
 | `ci:latest` | `clang/clang++ (18)`, `ccache`, `cmake`, `make`, `rpm`, `git`, `pkg-config`, `python3`, `bsdtar`, `wget`, `libutils-pre (optimized, debug & asan)`, `libbrain-pre (optimized, debug & asan)`, `xstyle-pre` |
-| `unit-tests:latest` | `ci:latest`, `Google test c++` |
+| `unit-tests:latest` | `ci:latest`, `Google test c++`, `llvm-symbolizer` (llvm) |
 | `mingw64-ci:latest` | `mingw64-gcc/g++ (x86_64-w64-mingw32)`, `ccache`, `cmake`, `make`, `rpm`, `git`, `pkg-config`, `python3`, `wget`, `mingw64-binutils`, `mingw64-cmake`, `mingw64-pkg-config`, `mingw64-openssl`, `mingw64-winpthreads-static`, `mingw64-libutils-pre (optimized & debug)`, `mingw64-libbrain-pre (optimized & debug)`, `xstyle-pre` |
 | `mingw64-unit-tests:latest` | `mingw64-ci:latest`, `Google test c++ (mingw64)`, `wine` |
 
