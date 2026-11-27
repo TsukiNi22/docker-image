@@ -5,5 +5,8 @@ RUN dnf install -y \
     gtest-devel \
     gmock-devel \
 
+    # Sanitizers (symbolized AddressSanitizer / LeakSanitizer reports)
+    llvm \
+
     # Cleaning
     && dnf clean all
