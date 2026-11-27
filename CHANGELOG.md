@@ -149,6 +149,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [unit-tests:Unreleased] (empty)
 
+## [unit-tests:v2.1.0] - 2026-11-27
+### Added
+- `llvm` (`llvm-symbolizer`): the AddressSanitizer / LeakSanitizer reports of the unit tests have their function names and source lines, the suppressions by function name work
+
 ## [unit-tests:v2.0.0] - 2026-09-22
 ### Changed
 - **[MAJOR]** switch to fedora as root container
@@ -158,6 +162,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial version of the Unit-Tests image with only basic unit tests tool (Google Tests c++), this image is derived from the `ci` image
 
 [unit-tests:Unreleased]: https://github.com/TsukiNi22/docker-image/commits/main/unit-tests.Dockerfile
+[unit-tests:v2.1.0]: https://github.com/TsukiNi22/docker-image/commits/unit-tests/v2.1.0/unit-tests.Dockerfile
 [unit-tests:v2.0.0]: https://github.com/TsukiNi22/docker-image/commits/unit-tests/v2.0.0/unit-tests.Dockerfile
 [unit-tests:v1.0.0]: https://github.com/TsukiNi22/docker-image/commits/unit-tests/v1.0.0/unit-tests.Dockerfile
 
