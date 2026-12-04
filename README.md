@@ -14,6 +14,9 @@ ghcr.io/tsukini22/ci:latest # clang -> c/c++ with cmake & make
 ghcr.io/tsukini22/unit-tests:latest # clang -> c/c++ unit-tests with cmake & make
 ghcr.io/tsukini22/mingw64-ci:latest # mingw64 -> c/c++ windows cross compilation with cmake & make
 ghcr.io/tsukini22/mingw64-unit-tests:latest # mingw64 -> c/c++ windows unit-tests run with wine
+ghcr.io/tsukini22/ci-web:latest # ci + node/npm, perl, autotools, static libs, headless firefox
+ghcr.io/tsukini22/mingw64-ci-web:latest # mingw64-ci + node/npm, perl, autotools
+ghcr.io/tsukini22/global:latest # every tool of every image (ci-web + unit-tests + package + git + mingw64 + wine), all in one from fedora
 ```
 
 ## Included tools
@@ -26,6 +29,9 @@ ghcr.io/tsukini22/mingw64-unit-tests:latest # mingw64 -> c/c++ windows unit-test
 | `unit-tests:latest` | `ci:latest`, `Google test c++`, `llvm-symbolizer` (llvm) |
 | `mingw64-ci:latest` | `mingw64-gcc/g++ (x86_64-w64-mingw32)`, `ccache`, `cmake`, `make`, `rpm`, `git`, `pkg-config`, `python3`, `wget`, `mingw64-binutils`, `mingw64-cmake`, `mingw64-pkg-config`, `mingw64-openssl`, `mingw64-winpthreads-static`, `mingw64-libutils-pre (optimized & debug)`, `mingw64-libbrain-pre (optimized & debug)`, `xstyle-pre` |
 | `mingw64-unit-tests:latest` | `mingw64-ci:latest`, `Google test c++ (mingw64)`, `wine` |
+| `ci-web:latest` | `ci:latest`, `node (LTS)`, `npm`, `npx`, `perl`, `autoconf`, `automake`, `libtool`, `m4`, `ninja`, `tar`, `xz`, `unzip`, `patch`, `glibc-static`, `libstdc++-static`, `firefox (headless, MOZ_HEADLESS=1)` |
+| `mingw64-ci-web:latest` | `mingw64-ci:latest`, `node (LTS)`, `npm`, `npx`, `perl`, `autoconf`, `automake`, `libtool`, `m4`, `ninja`, `tar`, `xz`, `unzip`, `patch` |
+| `global:latest` | `ci-web:latest` tools, `Google test c++`, `llvm-symbolizer`, `createrepo-c`, `rpm-sign`, `dpkg`, `pacman (repo-add)`, `zstd`, `makensis (NSIS)`, `wixl (msitools)`, `zip`, `osslsigncode`, `file`, `mingw64-gcc/g++`, `mingw64-binutils`, `mingw64-cmake`, `mingw64-pkg-config`, `mingw64-openssl`, `mingw64-winpthreads-static`, `mingw64-libutils-pre`, `mingw64-libbrain-pre`, `Google test c++ (mingw64)`, `wine` (so `git`, `wget`, `ci`, `unit-tests`, `package`, `mingw64-ci` and `mingw64-unit-tests` tools) |
 
 > [!NOTE]
 > The `mingw64-*` images set `CC`, `CXX` and `CMAKE_TOOLCHAIN_FILE` (`/usr/share/mingw/toolchain-mingw64.cmake`):
@@ -39,6 +45,14 @@ ghcr.io/tsukini22/mingw64-unit-tests:latest # mingw64 -> c/c++ windows unit-test
 > `xstyle-released` (`repository_dispatch`, secret `DOCKER_IMAGE_REPO_TOKEN`) after a package publication: both images are
 > then rebuilt **without cache** (to install the new packages), then their `unit-tests` image.
 
+> [!NOTE]
+> `ci-web` is made for the web UI tests (node) and the superbuild of static C/C++ dependencies (OpenSSL, zlib, zstd, SQLite); it is derived
+> from `ci` and rebuilt after it. `mingw64-ci-web` is its windows variant (derived from `mingw64-ci`, no firefox).
+> `global` is built from `fedora:44` (not derived from any other image): it installs again every package of every other image, so keep it in
+> sync with their Dockerfiles. It is rebuilt **without cache** after a libutils, brain or xstyle publication, like `ci` and `mingw64-ci`.
+> The native `ci` toolchain stays the default (`CC=clang`), the windows one is not set globally: use `CC=$MINGW64_CC CXX=$MINGW64_CXX cmake -DCMAKE_TOOLCHAIN_FILE=$MINGW64_TOOLCHAIN_FILE ...` (`ctest` runs the `.exe` with `wine`
+> through `CMAKE_CROSSCOMPILING_EMULATOR`).
+
 ## Status
 | Name + Link | Version | Last Update | Status |
 | ----------- | ------- | ----------- | ------ |
@@ -48,6 +62,9 @@ ghcr.io/tsukini22/mingw64-unit-tests:latest # mingw64 -> c/c++ windows unit-test
 | [unit-tests][unit-tests-link] | ![Version][unit-tests-version] | ![Update][unit-tests-update] | ![Build Image - Unit-Tests][unit-tests-build] |
 | [mingw64-ci][mingw64-ci-link] | ![Version][mingw64-ci-version] | ![Update][mingw64-ci-update] | ![Build Image - MinGW64-CI][mingw64-ci-build] |
 | [mingw64-unit-tests][mingw64-unit-tests-link] | ![Version][mingw64-unit-tests-version] | ![Update][mingw64-unit-tests-update] | ![Build Image - MinGW64-Unit-Tests][mingw64-unit-tests-build] |
+| [ci-web][ci-web-link] | ![Version][ci-web-version] | ![Update][ci-web-update] | ![Build Image - CI-Web][ci-web-build] |
+| [mingw64-ci-web][mingw64-ci-web-link] | ![Version][mingw64-ci-web-version] | ![Update][mingw64-ci-web-update] | ![Build Image - MinGW64-CI-Web][mingw64-ci-web-build] |
+| [global][global-link] | ![Version][global-version] | ![Update][global-update] | ![Build Image - Global][global-build] |
 
 [git-link]: https://github.com/TsukiNi22/docker-image/pkgs/container/git
 [git-version]: https://ghcr-badge.egpl.dev/tsukini22/git/latest_tag?trim=major&label=latest
@@ -78,6 +95,21 @@ ghcr.io/tsukini22/mingw64-unit-tests:latest # mingw64 -> c/c++ windows unit-test
 [mingw64-unit-tests-version]: https://ghcr-badge.egpl.dev/tsukini22/mingw64-unit-tests/latest_tag?trim=major&label=latest
 [mingw64-unit-tests-update]: https://img.shields.io/github/last-commit/TsukiNi22/docker-image?path=mingw64-unit-tests.Dockerfile
 [mingw64-unit-tests-build]: https://github.com/TsukiNi22/docker-image/actions/workflows/build-image-mingw64-unit-tests.yml/badge.svg
+
+[ci-web-link]: https://github.com/TsukiNi22/docker-image/pkgs/container/ci-web
+[ci-web-version]: https://ghcr-badge.egpl.dev/tsukini22/ci-web/latest_tag?trim=major&label=latest
+[ci-web-update]: https://img.shields.io/github/last-commit/TsukiNi22/docker-image?path=ci-web.Dockerfile
+[ci-web-build]: https://github.com/TsukiNi22/docker-image/actions/workflows/build-image-ci-web.yml/badge.svg
+
+[mingw64-ci-web-link]: https://github.com/TsukiNi22/docker-image/pkgs/container/mingw64-ci-web
+[mingw64-ci-web-version]: https://ghcr-badge.egpl.dev/tsukini22/mingw64-ci-web/latest_tag?trim=major&label=latest
+[mingw64-ci-web-update]: https://img.shields.io/github/last-commit/TsukiNi22/docker-image?path=mingw64-ci-web.Dockerfile
+[mingw64-ci-web-build]: https://github.com/TsukiNi22/docker-image/actions/workflows/build-image-mingw64-ci-web.yml/badge.svg
+
+[global-link]: https://github.com/TsukiNi22/docker-image/pkgs/container/global
+[global-version]: https://ghcr-badge.egpl.dev/tsukini22/global/latest_tag?trim=major&label=latest
+[global-update]: https://img.shields.io/github/last-commit/TsukiNi22/docker-image?path=global.Dockerfile
+[global-build]: https://github.com/TsukiNi22/docker-image/actions/workflows/build-image-global.yml/badge.svg
 
 
 ---
