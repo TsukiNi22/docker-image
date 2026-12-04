@@ -168,6 +168,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [ci-web:Unreleased] (empty)
+
+## [ci-web:v1.0.0] - 2026-12-04
+### Added
+- Initial version of the CI-Web image (`node` LTS with `npm` / `npx`, `perl`, autotools, `ninja`, `glibc-static` / `libstdc++-static`, headless `firefox`) for the web UI tests and the static dependencies superbuild (OpenSSL, zlib, zstd, SQLite), this image is derived from the `ci` image
+
+[ci-web:Unreleased]: https://github.com/TsukiNi22/docker-image/commits/main/ci-web.Dockerfile
+[ci-web:v1.0.0]: https://github.com/TsukiNi22/docker-image/commits/ci-web/v1.0.0/ci-web.Dockerfile
+
+---
+
 ## [mingw64-ci:Unreleased] (empty)
 
 ## [mingw64-ci:v1.3.0] - 2026-11-14
@@ -218,6 +229,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [mingw64-unit-tests:Unreleased]: https://github.com/TsukiNi22/docker-image/commits/main/mingw64-unit-tests.Dockerfile
 [mingw64-unit-tests:v1.0.0]: https://github.com/TsukiNi22/docker-image/commits/mingw64-unit-tests/v1.0.0/mingw64-unit-tests.Dockerfile
+
+---
+
+## [mingw64-ci-web:Unreleased] (empty)
+
+## [mingw64-ci-web:v1.0.0] - 2026-12-04
+### Added
+- Initial version of the MinGW64-CI-Web image (`node` LTS with `npm` / `npx`, `perl`, autotools, `ninja`) for the web UI and the windows cross compilation of the static dependencies, this image is derived from the `mingw64-ci` image
+
+[mingw64-ci-web:Unreleased]: https://github.com/TsukiNi22/docker-image/commits/main/mingw64-ci-web.Dockerfile
+[mingw64-ci-web:v1.0.0]: https://github.com/TsukiNi22/docker-image/commits/mingw64-ci-web/v1.0.0/mingw64-ci-web.Dockerfile
+
+---
+
+## [global:Unreleased] (empty)
+
+## [global:v1.0.0] - 2026-12-04
+### Added
+- Initial version of the Global image: the tools of every other image in one (git, package, ci, unit-tests, `ci-web`, `mingw64-ci`, `mingw64-ci-web`, `mingw64-unit-tests`), built from `fedora:44` (independent from the other images, rebuilt without cache after a libutils, brain or xstyle publication), the native toolchain stays the default and the windows one is available through `MINGW64_CC`, `MINGW64_CXX` and `MINGW64_TOOLCHAIN_FILE`
+
+[global:Unreleased]: https://github.com/TsukiNi22/docker-image/commits/main/global.Dockerfile
+[global:v1.0.0]: https://github.com/TsukiNi22/docker-image/commits/global/v1.0.0/global.Dockerfile
 
 ---
 
