@@ -1,0 +1,81 @@
+name: Build Image - Global
+
+on:
+  repository_dispatch: # Sent by libutils, brain and xstyle after a package publication (rebuilt without cache)
+    types: [libutils-released, brain-released, xstyle-released]
+
+  push:
+    branches: [main]
+    paths:
+      - 'global.Dockerfile'
+      - '.github/workflows/build-image-global.yml'
+
+env:
+  DOCKERFILE_CONTEXT: ./
+  IMAGE_NAME: global
+  VERSION: v1.0.0
+
+jobs:
+  build-image-global:
+    runs-on: ${{ vars.RUNNER }}
+    permissions:
+      packages: write
+      contents: write
+
+    steps:
+      # Extract the variables
+      - run: echo "REPOSITORY_OWNER_LOWERCASE=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+
+      # Setup the environement
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GIT_TOKEN }}
+
+      # Build & Push docker image
+      - uses: docker/build-push-action@v7
+        with:
+          context: ${{ env.DOCKERFILE_CONTEXT }}
+          file: ${{ env.DOCKERFILE_CONTEXT }}${{ env.IMAGE_NAME }}.Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ env.REPOSITORY_OWNER_LOWERCASE }}/${{ env.IMAGE_NAME }}:latest
+            ghcr.io/${{ env.REPOSITORY_OWNER_LOWERCASE }}/${{ env.IMAGE_NAME }}:${{ env.VERSION }}
+          labels: |
+            org.opencontainers.image.title=Global - Docker Image
+            org.opencontainers.image.description=Docker image containing the tools of every other image (ci, ci-web, unit-tests, package, git, mingw64, wine), built from fedora
+            org.opencontainers.image.version=${{ env.VERSION }}
+            org.opencontainers.image.created=${{ github.event.head_commit.timestamp }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.url=${{ github.server_url }}/${{ github.repository }}/pkgs/container/${{ env.IMAGE_NAME }}
+            org.opencontainers.image.dockerfile=global.Dockerfile
+            org.opencontainers.image.licenses=MIT
+          annotations: |
+            index:org.opencontainers.image.title=Global - Docker Image
+            index:org.opencontainers.image.description=Docker image containing the tools of every other image (ci, ci-web, unit-tests, package, git, mingw64, wine), built from fedora
+            index:org.opencontainers.image.version=${{ env.VERSION }}
+            index:org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            index:org.opencontainers.image.licenses=MIT
+            manifest:org.opencontainers.image.title=Global - Docker Image
+            manifest:org.opencontainers.image.description=Docker image containing the tools of every other image (ci, ci-web, unit-tests, package, git, mingw64, wine), built from fedora
+            manifest:org.opencontainers.image.version=${{ env.VERSION }}
+            manifest:org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            manifest:org.opencontainers.image.licenses=MIT
+          # A new package (repository_dispatch) is only installed by a build without the cached dnf layer
+          no-cache: ${{ github.event_name == 'repository_dispatch' }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Create and push the version tag
+      - name: Update version tag
+        run: |
+          if git ls-remote --tags origin | grep -q "refs/tags/${{ env.IMAGE_NAME }}/${{ env.VERSION }}$"; then
+            echo "::warning::The tag ${{ env.IMAGE_NAME }}/${{ env.VERSION }} already exist on the remote."
+            exit 0
+          fi
+          git tag ${{ env.IMAGE_NAME }}/${{ env.VERSION }}
+          git push origin ${{ env.IMAGE_NAME }}/${{ env.VERSION }}
