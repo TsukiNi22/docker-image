@@ -25,13 +25,13 @@ ghcr.io/tsukini22/global:latest # every tool of every image (ci-web + unit-tests
 | ----- | ----- |
 | `git:latest` | `git`, `wget` |
 | `package:latest` | `git`, `wget`, `rpm`, `createrepo-c`, `dpkg`, `gzip`, `xz`, `file`, `pacman (repo-add)`, `bsdtar`, `zstd`, `makensis (NSIS)`, `wixl (msitools)`, `zip`, `osslsigncode`, `mingw64-objdump` |
-| `ci:latest` | `clang/clang++ (18)`, `ccache`, `cmake`, `make`, `rpm`, `git`, `pkg-config`, `python3`, `bsdtar`, `wget`, `libutils-pre (optimized, debug & asan)`, `libbrain-pre (optimized, debug & asan)`, `xstyle-pre` |
+| `ci:latest` | `clang/clang++ (18)`, `ccache`, `cmake`, `make`, `nasm`, `rpm`, `git`, `pkg-config`, `python3`, `bsdtar`, `wget`, `libutils-pre (optimized, debug & asan)`, `libbrain-pre (optimized, debug & asan)`, `xstyle-pre` |
 | `unit-tests:latest` | `ci:latest`, `Google test c++`, `llvm-symbolizer` (llvm) |
 | `mingw64-ci:latest` | `mingw64-gcc/g++ (x86_64-w64-mingw32)`, `ccache`, `cmake`, `make`, `rpm`, `git`, `pkg-config`, `python3`, `wget`, `mingw64-binutils`, `mingw64-cmake`, `mingw64-pkg-config`, `mingw64-openssl`, `mingw64-winpthreads-static`, `mingw64-libutils-pre (optimized & debug)`, `mingw64-libbrain-pre (optimized & debug)`, `xstyle-pre` |
 | `mingw64-unit-tests:latest` | `mingw64-ci:latest`, `Google test c++ (mingw64)`, `wine` |
 | `ci-web:latest` | `ci:latest`, `node (LTS)`, `npm`, `npx`, `perl`, `autoconf`, `automake`, `libtool`, `m4`, `ninja`, `tar`, `xz`, `unzip`, `patch`, `glibc-static`, `libstdc++-static`, `firefox (headless, MOZ_HEADLESS=1)` |
 | `mingw64-ci-web:latest` | `mingw64-ci:latest`, `node (LTS)`, `npm`, `npx`, `perl`, `autoconf`, `automake`, `libtool`, `m4`, `ninja`, `tar`, `xz`, `unzip`, `patch` |
-| `global:latest` | `ci-web:latest` tools, `Google test c++`, `llvm-symbolizer`, `createrepo-c`, `rpm-sign`, `dpkg`, `pacman (repo-add)`, `zstd`, `makensis (NSIS)`, `wixl (msitools)`, `zip`, `osslsigncode`, `file`, `mingw64-gcc/g++`, `mingw64-binutils`, `mingw64-cmake`, `mingw64-pkg-config`, `mingw64-openssl`, `mingw64-winpthreads-static`, `mingw64-libutils-pre`, `mingw64-libbrain-pre`, `Google test c++ (mingw64)`, `wine` (so `git`, `wget`, `ci`, `unit-tests`, `package`, `mingw64-ci` and `mingw64-unit-tests` tools) |
+| `global:latest` | `ci-web:latest` tools (`nasm` included), `Google test c++`, `llvm-symbolizer`, `createrepo-c`, `rpm-sign`, `dpkg`, `pacman (repo-add)`, `zstd`, `makensis (NSIS)`, `wixl (msitools)`, `zip`, `osslsigncode`, `file`, `mingw64-gcc/g++`, `mingw64-binutils`, `mingw64-cmake`, `mingw64-pkg-config`, `mingw64-openssl`, `mingw64-winpthreads-static`, `mingw64-libutils-pre`, `mingw64-libbrain-pre`, `Google test c++ (mingw64)`, `wine` (so `git`, `wget`, `ci`, `unit-tests`, `package`, `mingw64-ci` and `mingw64-unit-tests` tools) |
 
 > [!NOTE]
 > The `mingw64-*` images set `CC`, `CXX` and `CMAKE_TOOLCHAIN_FILE` (`/usr/share/mingw/toolchain-mingw64.cmake`):

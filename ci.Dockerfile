@@ -14,6 +14,7 @@ RUN dnf install -y \
     ccache \
     cmake \
     make \
+    nasm \
     rpm-build \
     git \
 
