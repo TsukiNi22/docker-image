@@ -145,8 +145,9 @@ RUN dnf install -y \
     wine-core \
 
     # Unit tests building (no mingw64 package: built from the sources)
+    # CC / CXX (clang by default) are used by the mingw toolchain file when defined: the mingw compilers are given here
     && git clone -q --depth 1 https://github.com/google/googletest.git /tmp/googletest \
-    && cmake -S /tmp/googletest -B /tmp/googletest-build -DCMAKE_BUILD_TYPE=Release \
+    && CC=$MINGW64_CC CXX=$MINGW64_CXX cmake -S /tmp/googletest -B /tmp/googletest-build -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_TOOLCHAIN_FILE=$MINGW64_TOOLCHAIN_FILE \
         -DCMAKE_INSTALL_PREFIX=/usr/x86_64-w64-mingw32/sys-root/mingw \
     && cmake --build /tmp/googletest-build --parallel \
