@@ -254,6 +254,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `nasm` (from the `ci` image v2.5.0)
 
+### Fixed
+- GTest mingw64 configured with the mingw compilers (`CC=clang` of the image was used by the mingw toolchain file: link of the windows test program failed)
+
 ## [global:v1.0.0] - 2026-12-04
 ### Added
 - Initial version of the Global image: the tools of every other image in one (git, package, ci, unit-tests, `ci-web`, `mingw64-ci`, `mingw64-ci-web`, `mingw64-unit-tests`), built from `fedora:44` (independent from the other images, rebuilt without cache after a libutils, brain or xstyle publication), the native toolchain stays the default and the windows one is available through `MINGW64_CC`, `MINGW64_CXX` and `MINGW64_TOOLCHAIN_FILE`
