@@ -68,6 +68,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [ci:Unreleased] (empty)
 
+## [ci:v2.6.0] - 2026-12-17
+### Added
+- `libasmatic-pre`, `libasmatic-db-pre`, `libasmatic-as-pre` (x86-64 NASM library without libc, pre-release channel), rebuilt on `libasmatic-released`
+
 ## [ci:v2.5.0] - 2026-12-08
 ### Added
 - `nasm` (x86-64 assembler) for the NASM projects built with CMake (`ASM_NASM`, libasmatic)
@@ -134,6 +138,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial version of the CI image with basic tools (cmake, clang, wget...)
 
 [ci:Unreleased]: https://github.com/TsukiNi22/docker-image/commits/main/ci.Dockerfile
+[ci:v2.6.0]: https://github.com/TsukiNi22/docker-image/commits/ci/v2.6.0/ci.Dockerfile
 [ci:v2.5.0]: https://github.com/TsukiNi22/docker-image/commits/ci/v2.5.0/ci.Dockerfile
 [ci:v2.4.0]: https://github.com/TsukiNi22/docker-image/commits/ci/v2.4.0/ci.Dockerfile
 [ci:v2.3.1]: https://github.com/TsukiNi22/docker-image/commits/ci/v2.3.1/ci.Dockerfile
@@ -250,6 +255,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [global:Unreleased] (empty)
 
+## [global:v1.2.0] - 2026-12-17
+### Added
+- `libasmatic-pre`, `libasmatic-db-pre`, `libasmatic-as-pre` (from the `ci` image v2.6.0), rebuilt on `libasmatic-released`
+
 ## [global:v1.1.0] - 2026-12-08
 ### Added
 - `nasm` (from the `ci` image v2.5.0)
@@ -262,8 +271,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial version of the Global image: the tools of every other image in one (git, package, ci, unit-tests, `ci-web`, `mingw64-ci`, `mingw64-ci-web`, `mingw64-unit-tests`), built from `fedora:44` (independent from the other images, rebuilt without cache after a libutils, brain or xstyle publication), the native toolchain stays the default and the windows one is available through `MINGW64_CC`, `MINGW64_CXX` and `MINGW64_TOOLCHAIN_FILE`
 
 [global:Unreleased]: https://github.com/TsukiNi22/docker-image/commits/main/global.Dockerfile
+[global:v1.2.0]: https://github.com/TsukiNi22/docker-image/commits/global/v1.2.0/global.Dockerfile
 [global:v1.1.0]: https://github.com/TsukiNi22/docker-image/commits/global/v1.1.0/global.Dockerfile
 [global:v1.0.0]: https://github.com/TsukiNi22/docker-image/commits/global/v1.0.0/global.Dockerfile
+
+---
+
+## [pruned:Unreleased] (empty)
+
+## [pruned:v1.0.0] - 2026-12-17
+### Added
+- Initial version of the Pruned image, `FROM scratch` (no libc, no `.so`, no package manager): static `nasm` 3.02 and `ld` 2.46.1 (frozen in libasmatic `bin/`), static `tcc` 0.9.27 (`.c` -> `.o`, freestanding `stdint.h`), `libasmatic-pre` (`libasmatic.a`, `.inc`, `.h`), static `bash` 5.3, rebuilt without cache on `libasmatic-released`
+
+[pruned:Unreleased]: https://github.com/TsukiNi22/docker-image/commits/main/pruned.Dockerfile
+[pruned:v1.0.0]: https://github.com/TsukiNi22/docker-image/commits/pruned/v1.0.0/pruned.Dockerfile
 
 ---
 
