@@ -166,7 +166,8 @@ RUN wget -qO- https://tsukini22.github.io/my-universe/install.sh | bash -s -- --
 
     # libutils & brain pre-release channel (latest version, even unstable), linux (optimized, debug & asan) & windows
     # (optimized & debug, mingw sysroot), xstyle pre-release channel (coding style checker / fixer, + its completion),
-    # libasmatic pre-release channel (x86-64 NASM library without libc: .a, .inc, .h; optimized, debug & asan)
+    # libasmatic pre-release channel (x86-64 NASM library without libc: .a, .inc, .h; optimized, debug & asan, with _start
+    # and without it: -pruned)
     && dnf install -y \
         libutils-pre libutils-db-pre libutils-as-pre \
         libbrain-pre libbrain-db-pre libbrain-as-pre \
@@ -174,6 +175,7 @@ RUN wget -qO- https://tsukini22.github.io/my-universe/install.sh | bash -s -- --
         mingw64-libbrain-pre mingw64-libbrain-db-pre \
         xstyle-pre \
         libasmatic-pre libasmatic-db-pre libasmatic-as-pre \
+        libasmatic-pruned-pre libasmatic-db-pruned-pre libasmatic-as-pruned-pre \
 
     # Cleaning
     && dnf clean all
