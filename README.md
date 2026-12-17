@@ -51,7 +51,7 @@ ghcr.io/tsukini22/pruned:latest # from scratch: only nasm, ld, tcc, libasmatic a
 > `ci-web` is made for the web UI tests (node) and the superbuild of static C/C++ dependencies (OpenSSL, zlib, zstd, SQLite); it is derived
 > from `ci` and rebuilt after it. `mingw64-ci-web` is its windows variant (derived from `mingw64-ci`, no firefox).
 > `global` is built from `fedora:44` (not derived from any other image): it installs again every package of every other image, so keep it in
-> sync with their Dockerfiles. It is rebuilt **without cache** after a libutils, brain or xstyle publication, like `ci` and `mingw64-ci`.
+> sync with their Dockerfiles. It is rebuilt **without cache** after a libutils, brain, xstyle or libasmatic publication, like `ci` and `mingw64-ci`.
 > The native `ci` toolchain stays the default (`CC=clang`), the windows one is not set globally: use `CC=$MINGW64_CC CXX=$MINGW64_CXX cmake -DCMAKE_TOOLCHAIN_FILE=$MINGW64_TOOLCHAIN_FILE ...` (`ctest` runs the `.exe` with `wine`
 > through `CMAKE_CROSSCOMPILING_EMULATOR`).
 
