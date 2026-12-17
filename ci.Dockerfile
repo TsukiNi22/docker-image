@@ -37,12 +37,14 @@ RUN dnf install -y \
 
     # libutils & brain pre-release channel (latest version, even unstable) (with optimized and debug/asan versions)
     # xstyle pre-release channel (coding style checker / fixer, + its completion)
-    # libasmatic pre-release channel (x86-64 NASM library without libc: .a, .inc, .h) (with optimized and debug/asan versions)
+    # libasmatic pre-release channel (x86-64 NASM library without libc: .a, .inc, .h) (with optimized and debug/asan versions,
+    # with _start and without it: -pruned)
     && dnf install -y \
         libutils-pre libutils-db-pre libutils-as-pre \
         libbrain-pre libbrain-db-pre libbrain-as-pre \
         xstyle-pre \
         libasmatic-pre libasmatic-db-pre libasmatic-as-pre \
+        libasmatic-pruned-pre libasmatic-db-pruned-pre libasmatic-as-pruned-pre \
     && command -v xstyle \
 
     # Cleaning
