@@ -17,6 +17,7 @@ ghcr.io/tsukini22/mingw64-unit-tests:latest # mingw64 -> c/c++ windows unit-test
 ghcr.io/tsukini22/ci-web:latest # ci + node/npm, perl, autotools, static libs, headless firefox
 ghcr.io/tsukini22/mingw64-ci-web:latest # mingw64-ci + node/npm, perl, autotools
 ghcr.io/tsukini22/global:latest # every tool of every image (ci-web + unit-tests + package + git + mingw64 + wine), all in one from fedora
+ghcr.io/tsukini22/pruned:latest # from scratch: only nasm, ld, tcc, libasmatic and a static bash (no libc, no .so)
 ```
 
 ## Included tools
@@ -25,13 +26,14 @@ ghcr.io/tsukini22/global:latest # every tool of every image (ci-web + unit-tests
 | ----- | ----- |
 | `git:latest` | `git`, `wget` |
 | `package:latest` | `git`, `wget`, `rpm`, `createrepo-c`, `dpkg`, `gzip`, `xz`, `file`, `pacman (repo-add)`, `bsdtar`, `zstd`, `makensis (NSIS)`, `wixl (msitools)`, `zip`, `osslsigncode`, `mingw64-objdump` |
-| `ci:latest` | `clang/clang++ (18)`, `ccache`, `cmake`, `make`, `nasm`, `rpm`, `git`, `pkg-config`, `python3`, `bsdtar`, `wget`, `libutils-pre (optimized, debug & asan)`, `libbrain-pre (optimized, debug & asan)`, `xstyle-pre` |
+| `ci:latest` | `clang/clang++ (18)`, `ccache`, `cmake`, `make`, `nasm`, `rpm`, `git`, `pkg-config`, `python3`, `bsdtar`, `wget`, `libutils-pre (optimized, debug & asan)`, `libbrain-pre (optimized, debug & asan)`, `xstyle-pre`, `libasmatic-pre (optimized, debug & asan)` |
 | `unit-tests:latest` | `ci:latest`, `Google test c++`, `llvm-symbolizer` (llvm) |
 | `mingw64-ci:latest` | `mingw64-gcc/g++ (x86_64-w64-mingw32)`, `ccache`, `cmake`, `make`, `rpm`, `git`, `pkg-config`, `python3`, `wget`, `mingw64-binutils`, `mingw64-cmake`, `mingw64-pkg-config`, `mingw64-openssl`, `mingw64-winpthreads-static`, `mingw64-libutils-pre (optimized & debug)`, `mingw64-libbrain-pre (optimized & debug)`, `xstyle-pre` |
 | `mingw64-unit-tests:latest` | `mingw64-ci:latest`, `Google test c++ (mingw64)`, `wine` |
 | `ci-web:latest` | `ci:latest`, `node (LTS)`, `npm`, `npx`, `perl`, `autoconf`, `automake`, `libtool`, `m4`, `ninja`, `tar`, `xz`, `unzip`, `patch`, `glibc-static`, `libstdc++-static`, `firefox (headless, MOZ_HEADLESS=1)` |
 | `mingw64-ci-web:latest` | `mingw64-ci:latest`, `node (LTS)`, `npm`, `npx`, `perl`, `autoconf`, `automake`, `libtool`, `m4`, `ninja`, `tar`, `xz`, `unzip`, `patch` |
-| `global:latest` | `ci-web:latest` tools (`nasm` included), `Google test c++`, `llvm-symbolizer`, `createrepo-c`, `rpm-sign`, `dpkg`, `pacman (repo-add)`, `zstd`, `makensis (NSIS)`, `wixl (msitools)`, `zip`, `osslsigncode`, `file`, `mingw64-gcc/g++`, `mingw64-binutils`, `mingw64-cmake`, `mingw64-pkg-config`, `mingw64-openssl`, `mingw64-winpthreads-static`, `mingw64-libutils-pre`, `mingw64-libbrain-pre`, `Google test c++ (mingw64)`, `wine` (so `git`, `wget`, `ci`, `unit-tests`, `package`, `mingw64-ci` and `mingw64-unit-tests` tools) |
+| `global:latest` | `ci-web:latest` tools (`nasm` included), `Google test c++`, `llvm-symbolizer`, `createrepo-c`, `rpm-sign`, `dpkg`, `pacman (repo-add)`, `zstd`, `makensis (NSIS)`, `wixl (msitools)`, `zip`, `osslsigncode`, `file`, `mingw64-gcc/g++`, `mingw64-binutils`, `mingw64-cmake`, `mingw64-pkg-config`, `mingw64-openssl`, `mingw64-winpthreads-static`, `mingw64-libutils-pre`, `mingw64-libbrain-pre`, `libasmatic-pre`, `Google test c++ (mingw64)`, `wine` (so `git`, `wget`, `ci`, `unit-tests`, `package`, `mingw64-ci` and `mingw64-unit-tests` tools) |
+| `pruned:latest` | `nasm (3.02, static)`, `ld (2.46.1, static)`, `tcc (0.9.27, static)`, `libasmatic-pre (libasmatic.a, .inc, .h)`, `bash (5.3, static)` |
 
 > [!NOTE]
 > The `mingw64-*` images set `CC`, `CXX` and `CMAKE_TOOLCHAIN_FILE` (`/usr/share/mingw/toolchain-mingw64.cmake`):
@@ -41,7 +43,7 @@ ghcr.io/tsukini22/global:latest # every tool of every image (ci-web + unit-tests
 
 > [!NOTE]
 > `ci` and `mingw64-ci` install `libutils`, `brain` and `xstyle` from the [my-universe](https://tsukini22.github.io/my-universe) repositories
-> (`install.sh --only libutils,brain,xstyle`). libutils, brain and xstyle send `libutils-released`, `brain-released` and
+> (`install.sh --only libutils,brain,xstyle`), `ci` and `global` also `libasmatic` (rebuilt on `libasmatic-released`). libutils, brain and xstyle send `libutils-released`, `brain-released` and
 > `xstyle-released` (`repository_dispatch`, secret `DOCKER_IMAGE_REPO_TOKEN`) after a package publication: both images are
 > then rebuilt **without cache** (to install the new packages), then their `unit-tests` image.
 
@@ -52,6 +54,20 @@ ghcr.io/tsukini22/global:latest # every tool of every image (ci-web + unit-tests
 > sync with their Dockerfiles. It is rebuilt **without cache** after a libutils, brain or xstyle publication, like `ci` and `mingw64-ci`.
 > The native `ci` toolchain stays the default (`CC=clang`), the windows one is not set globally: use `CC=$MINGW64_CC CXX=$MINGW64_CXX cmake -DCMAKE_TOOLCHAIN_FILE=$MINGW64_TOOLCHAIN_FILE ...` (`ctest` runs the `.exe` with `wine`
 > through `CMAKE_CROSSCOMPILING_EMULATOR`).
+
+> [!NOTE]
+> `pruned` is built `FROM scratch`: every binary is static, there is no libc, no `.so` and no package manager. The `nasm` and `ld`
+> binaries are the ones frozen in [libasmatic](https://github.com/TsukiNi22/libasmatic/tree/main/bin) (licenses in `/usr/share/licenses/`),
+> `tcc -c` compiles C into `.o` for `ld` (`/usr/lib/tcc/libtcc1.a` for its helpers). Rebuilt without cache on `libasmatic-released`.
+> It cannot be a GitHub Actions `container:` (no `tail`, no node): run it with `docker run`.
+>
+> ```bash
+> # -u _start: pulls the _start of libasmatic.a (ld only takes the members of an archive it needs)
+> docker run --rm -v "$PWD:/workspace" ghcr.io/tsukini22/pruned:latest bash -c \
+>     'nasm -f elf64 -I /usr/include/asmatic-asm/ main.asm && ld -u _start -o main main.o /usr/lib64/libasmatic.a && ./main'
+> docker run --rm -v "$PWD:/workspace" ghcr.io/tsukini22/pruned:latest bash -c \
+>     'tcc -c main.c && ld -u _start -o main main.o /usr/lib64/libasmatic.a /usr/lib/tcc/libtcc1.a && ./main'
+> ```
 
 ## Status
 | Name + Link | Version | Last Update | Status |
@@ -65,6 +81,7 @@ ghcr.io/tsukini22/global:latest # every tool of every image (ci-web + unit-tests
 | [ci-web][ci-web-link] | ![Version][ci-web-version] | ![Update][ci-web-update] | ![Build Image - CI-Web][ci-web-build] |
 | [mingw64-ci-web][mingw64-ci-web-link] | ![Version][mingw64-ci-web-version] | ![Update][mingw64-ci-web-update] | ![Build Image - MinGW64-CI-Web][mingw64-ci-web-build] |
 | [global][global-link] | ![Version][global-version] | ![Update][global-update] | ![Build Image - Global][global-build] |
+| [pruned][pruned-link] | ![Version][pruned-version] | ![Update][pruned-update] | ![Build Image - Pruned][pruned-build] |
 
 [git-link]: https://github.com/TsukiNi22/docker-image/pkgs/container/git
 [git-version]: https://ghcr-badge.egpl.dev/tsukini22/git/latest_tag?trim=major&label=latest
@@ -110,6 +127,11 @@ ghcr.io/tsukini22/global:latest # every tool of every image (ci-web + unit-tests
 [global-version]: https://ghcr-badge.egpl.dev/tsukini22/global/latest_tag?trim=major&label=latest
 [global-update]: https://img.shields.io/github/last-commit/TsukiNi22/docker-image?path=global.Dockerfile
 [global-build]: https://github.com/TsukiNi22/docker-image/actions/workflows/build-image-global.yml/badge.svg
+
+[pruned-link]: https://github.com/TsukiNi22/docker-image/pkgs/container/pruned
+[pruned-version]: https://ghcr-badge.egpl.dev/tsukini22/pruned/latest_tag?trim=major&label=latest
+[pruned-update]: https://img.shields.io/github/last-commit/TsukiNi22/docker-image?path=pruned.Dockerfile
+[pruned-build]: https://github.com/TsukiNi22/docker-image/actions/workflows/build-image-pruned.yml/badge.svg
 
 
 ---
