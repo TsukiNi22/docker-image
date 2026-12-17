@@ -1,14 +1,15 @@
 # syntax=docker/dockerfile:1
 # Only what assembles, compiles and links a libasmatic program, FROM scratch (no libc, no .so, no package manager):
 # nasm + ld (static, frozen in libasmatic/bin/), tcc (static C compiler: .c -> .o for ld), libasmatic (.a, .inc, .h,
-# pre-release channel) and a static bash to chain the commands. Every binary is static: there is no dynamic loader.
+# with _start and without it: -pruned, pre-release channel) and a static bash to chain the commands. Every binary is
+# static: there is no dynamic loader.
 # The builder stage below is thrown away, only /out is copied into the image.
 
 # =========================
 # Versions
 # =========================
-# git ref of libasmatic holding bin/nasm (3.02) and bin/ld (2.46.1)
-ARG LIBASMATIC_REF=v0.5.1
+# branch of libasmatic holding bin/nasm and bin/ld: always the latest (no version pinned, like the packages)
+ARG LIBASMATIC_REF=main
 # "-pre": latest build, may be unstable (like libutils in ci) / "": stable
 ARG LIBASMATIC_CHANNEL=-pre
 ARG BASH_SRC_VERSION=5.3
@@ -46,8 +47,13 @@ RUN dnf install -y \
     # Cleaning
     && dnf clean all
 
+# Downloads: each mirror tried in turn, with retries (ftp.gnu.org alone timed out on the runner), the sha256 decides
+ENV CURL_RETRY="--retry 5 --retry-all-errors --retry-delay 5 --connect-timeout 30"
+
 # bash, linked statically (the only shell of the image: /bin/bash, /bin/sh)
-RUN curl -fsSLO https://ftp.gnu.org/gnu/bash/bash-${BASH_SRC_VERSION}.tar.gz \
+RUN for mirror in https://ftpmirror.gnu.org/gnu https://mirrors.kernel.org/gnu https://ftp.gnu.org/gnu; do \
+        curl -fsSLO ${CURL_RETRY} ${mirror}/bash/bash-${BASH_SRC_VERSION}.tar.gz && break; \
+    done \
     && echo "${BASH_SHA256}  bash-${BASH_SRC_VERSION}.tar.gz" | sha256sum -c - \
     && tar xf bash-${BASH_SRC_VERSION}.tar.gz \
     && cd bash-${BASH_SRC_VERSION} \
@@ -60,7 +66,9 @@ RUN curl -fsSLO https://ftp.gnu.org/gnu/bash/bash-${BASH_SRC_VERSION}.tar.gz \
 
 # tcc, linked statically: tcc -c main.c gives main.o (no assembler, no linker needed by tcc itself)
 # no bound checking (tcc -b): its bcheck.c uses __malloc_hook, removed from glibc 2.34
-RUN curl -fsSLO https://download.savannah.gnu.org/releases/tinycc/tcc-${TCC_VERSION}.tar.bz2 \
+RUN for mirror in https://download.savannah.gnu.org/releases https://download-mirror.savannah.gnu.org/releases; do \
+        curl -fsSLO ${CURL_RETRY} ${mirror}/tinycc/tcc-${TCC_VERSION}.tar.bz2 && break; \
+    done \
     && echo "${TCC_SHA256}  tcc-${TCC_VERSION}.tar.bz2" | sha256sum -c - \
     && tar xf tcc-${TCC_VERSION}.tar.bz2 \
     && cd tcc-${TCC_VERSION} \
@@ -118,10 +126,12 @@ RUN git clone -q --depth 1 --branch ${LIBASMATIC_REF} https://github.com/TsukiNi
     && mkdir -p /out/usr/share/licenses/nasm-ld \
     && cp /src/libasmatic/bin/README.md /src/libasmatic/bin/licenses/* /out/usr/share/licenses/nasm-ld/
 
-# libasmatic from the my-universe repositories: only the optimized .a, the NASM .inc and the C headers are kept
+# libasmatic from the my-universe repositories: only the optimized .a (with _start, and without it: -pruned), the NASM
+# .inc and the C headers are kept
 RUN wget -qO- https://tsukini22.github.io/my-universe/install.sh | bash -s -- --no-sudo --only libasmatic \
-    && dnf install -y libasmatic${LIBASMATIC_CHANNEL} \
+    && dnf install -y libasmatic${LIBASMATIC_CHANNEL} libasmatic-pruned${LIBASMATIC_CHANNEL} \
     && install -D -m 644 /usr/lib64/libasmatic.a /out/usr/lib64/libasmatic.a \
+    && install -D -m 644 /usr/lib64/libasmatic-pruned.a /out/usr/lib64/libasmatic-pruned.a \
     && mkdir -p /out/usr/include /out/usr/share/licenses/libasmatic \
     && cp -r /usr/include/asmatic-asm /usr/include/asmatic /usr/include/asmatic.h /out/usr/include/ \
     && cp /src/libasmatic/LICENSE /out/usr/share/licenses/libasmatic/LICENSE \
