@@ -1,5 +1,5 @@
 # Every tool of the other images in one, built from fedora:44 (independent from the other images):
-# git, package (rpm / deb / arch / windows installers & signatures), ci (clang, cmake, libutils, brain, xstyle),
+# git, package (rpm / deb / arch / windows installers & signatures), ci (clang, cmake, libutils, brain, xstyle, libasmatic),
 # unit-tests (GTest, llvm), ci-web (node, perl, autotools, static libs, firefox), mingw64-ci (windows cross compilation),
 # mingw64-ci-web, mingw64-unit-tests (GTest mingw64, wine).
 # Keep it in sync by hand with the Dockerfiles of those images (their packages are listed again below).
@@ -162,16 +162,18 @@ RUN dnf install -y \
     && dnf clean all
 
 # my-universe packages (ci & mingw64-ci images)
-RUN wget -qO- https://tsukini22.github.io/my-universe/install.sh | bash -s -- --no-sudo --only libutils,brain,xstyle \
+RUN wget -qO- https://tsukini22.github.io/my-universe/install.sh | bash -s -- --no-sudo --only libutils,brain,xstyle,libasmatic \
 
     # libutils & brain pre-release channel (latest version, even unstable), linux (optimized, debug & asan) & windows
-    # (optimized & debug, mingw sysroot), xstyle pre-release channel (coding style checker / fixer, + its completion)
+    # (optimized & debug, mingw sysroot), xstyle pre-release channel (coding style checker / fixer, + its completion),
+    # libasmatic pre-release channel (x86-64 NASM library without libc: .a, .inc, .h; optimized, debug & asan)
     && dnf install -y \
         libutils-pre libutils-db-pre libutils-as-pre \
         libbrain-pre libbrain-db-pre libbrain-as-pre \
         mingw64-libutils-pre mingw64-libutils-db-pre \
         mingw64-libbrain-pre mingw64-libbrain-db-pre \
         xstyle-pre \
+        libasmatic-pre libasmatic-db-pre libasmatic-as-pre \
 
     # Cleaning
     && dnf clean all
