@@ -32,15 +32,17 @@ RUN dnf install -y \
     # clang
     clang \
 
-    # my-universe repositories (libutils, brain, xstyle)
-    && wget -qO- https://tsukini22.github.io/my-universe/install.sh | bash -s -- --no-sudo --only libutils,brain,xstyle \
+    # my-universe repositories (libutils, brain, xstyle, libasmatic)
+    && wget -qO- https://tsukini22.github.io/my-universe/install.sh | bash -s -- --no-sudo --only libutils,brain,xstyle,libasmatic \
 
     # libutils & brain pre-release channel (latest version, even unstable) (with optimized and debug/asan versions)
     # xstyle pre-release channel (coding style checker / fixer, + its completion)
+    # libasmatic pre-release channel (x86-64 NASM library without libc: .a, .inc, .h) (with optimized and debug/asan versions)
     && dnf install -y \
         libutils-pre libutils-db-pre libutils-as-pre \
         libbrain-pre libbrain-db-pre libbrain-as-pre \
         xstyle-pre \
+        libasmatic-pre libasmatic-db-pre libasmatic-as-pre \
     && command -v xstyle \
 
     # Cleaning

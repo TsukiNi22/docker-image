@@ -1,8 +1,8 @@
 name: Build Image - CI
 
 on:
-  repository_dispatch: # Sent by libutils, brain and xstyle after a package publication (rebuilt without cache)
-    types: [libutils-released, brain-released, xstyle-released]
+  repository_dispatch: # Sent by libutils, brain, xstyle and libasmatic after a package publication (rebuilt without cache)
+    types: [libutils-released, brain-released, xstyle-released, libasmatic-released]
 
   push:
     branches: [main]
@@ -16,7 +16,7 @@ permissions:
 env:
   DOCKERFILE_CONTEXT: ./
   IMAGE_NAME: ci
-  VERSION: v2.5.0
+  VERSION: v2.6.0
 
 jobs:
   build-image-ci:
